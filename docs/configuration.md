@@ -23,3 +23,5 @@ pr_size:
 weekly_summary:
   enabled: false # default false
 ```
+
+- `weekly_summary.enabled` (default: `false`): Enable or disable the weekly maintainer summary issue.
