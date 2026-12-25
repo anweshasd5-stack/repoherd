@@ -19,27 +19,7 @@ checks:
 
 pr_size:
   enabled: true # default false
+
+weekly_summary:
+  enabled: false # default false
 ```
-
-## Issue claims: `claims`
-
-| Comment    | What happens                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| `/take`    | You get the issue, unless it's closed, taken, has a blocked label, or you already hold too many. |
-| `/release` | You give the issue back so someone else can take it.                                             |
-
-If RepoHerd says no, it replies with the reason. A command only counts when it is alone on its line, so quoting someone else's `/take` does nothing.
-
-## Pull request checks: `checks`
-
-RepoHerd runs every enabled check and sets one status, `repoherd/checks`. If something needs fixing, it posts one comment and updates it as the author fixes things.
-
-| Check          | What it checks                                                | Options   | Default |
-| -------------- | ------------------------------------------------------------- | --------- | ------- |
-| `linked_issue` | The pull request closes at least one issue in the repository. | `enabled` | on      |
-
-More checks are [waiting to be built](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22area%3A+checks%22).
-
-## Size labels: `pr_size`
-
-Adds one label to each pull request and keeps it up to date: `size: S` (up to 50 changed lines), `size: M` (up to 250) or `size: L` (more). Lock files and generated files count too.
