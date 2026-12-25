@@ -5,6 +5,8 @@ export type PlannedAction =
   | { type: "comment"; issue: number; body: string }
   /** Edit RepoHerd's earlier comment if `commentId` is set, otherwise post a new one. */
   | { type: "upsertComment"; issue: number; commentId: number | null; body: string }
+  | { type: "createIssue"; title: string; body: string }
+  | { type: "editIssue"; issue: number; title?: string; body: string }
   | { type: "assign"; issue: number; login: string }
   | { type: "unassign"; issue: number; login: string }
   | { type: "addLabel"; issue: number; label: string }
@@ -14,6 +16,8 @@ export type PlannedAction =
 export interface Writer {
   comment(issue: number, body: string): Promise<void>;
   updateComment(id: number, body: string): Promise<void>;
+  createIssue(title: string, body: string): Promise<number>;
+  editIssue(issue: number, title: string | undefined, body: string): Promise<void>;
   /** Returns the assignees after the call, so we can tell when GitHub silently refused. */
   assign(issue: number, login: string): Promise<string[]>;
   unassign(issue: number, login: string): Promise<void>;
@@ -31,6 +35,10 @@ export function describe(a: PlannedAction): string {
       return `comment on #${a.issue}: ${firstLine(a.body)}`;
     case "upsertComment":
       return `${a.commentId ? "update the summary comment" : "post a summary comment"} on #${a.issue}: ${firstLine(a.body)}`;
+    case "createIssue":
+      return `create issue: ${firstLine(a.title)}`;
+    case "editIssue":
+      return `edit issue #${a.issue}: ${firstLine(a.title ?? a.body)}`;
     case "assign":
       return `assign @${a.login} to #${a.issue}`;
     case "unassign":
@@ -67,6 +75,12 @@ export async function execute(
       case "upsertComment":
         if (a.commentId) await writer.updateComment(a.commentId, a.body);
         else await writer.comment(a.issue, a.body);
+        break;
+      case "createIssue":
+        await writer.createIssue(a.title, a.body);
+        break;
+      case "editIssue":
+        await writer.editIssue(a.issue, a.title, a.body);
         break;
       case "unassign":
         await writer.unassign(a.issue, a.login);

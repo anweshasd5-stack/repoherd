@@ -33,6 +33,24 @@ export class OctokitGitHub implements Reader, Writer {
     return { owner: this.owner, repo: this.repo };
   }
 
+  async createIssue(title: string, body: string): Promise<number> {
+    const res = await this.octokit.rest.issues.create({
+      ...this.r,
+      title,
+      body,
+    });
+    return res.data.number;
+  }
+
+  async editIssue(issue: number, title: string | undefined, body: string): Promise<void> {
+    await this.octokit.rest.issues.update({
+      ...this.r,
+      issue_number: issue,
+      ...(title !== undefined ? { title } : {}),
+      body,
+    });
+  }
+
   /** File text at `ref`, or null if it does not exist. */
   async readFile(path: string, ref: string): Promise<string | null> {
     try {
