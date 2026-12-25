@@ -8,6 +8,7 @@ describe("parseConfig", () => {
       claims: { enabled: true, max_per_user: 2, blocked_labels: [] },
       checks: { enabled: true, skip_maintainers: true, linked_issue: { enabled: true } },
       pr_size: { enabled: false },
+      weekly_summary: { enabled: false },
     });
     expect(parseConfig("")).toEqual(parseConfig(null));
   });
@@ -24,5 +25,6 @@ describe("parseConfig", () => {
     expect(() => parseConfig("claims:\n  max_per_user: 0")).toThrow(/claims\.max_per_user/);
     expect(() => parseConfig("checks:\n  no_such_check: {}")).toThrow(/checks/);
     expect(() => parseConfig("checks:\n  linked_issue:\n    enabld: true")).toThrow(/linked_issue/);
+    expect(() => parseConfig("weekly_summary:\n  enabled: yes")).toThrow(/weekly_summary\.enabled/);
   });
 });
